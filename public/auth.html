@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Trabaho-Purok | Sign in or create an account</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+  <main>
+    <header class="auth-intro">
+      <a class="brand" href="/">Trabaho<span>-Purok</span><i></i></a>
+      <div class="intro-copy">
+        <p class="eyebrow">YOUR COMMUNITY WORKSPACE</p>
+        <h1>Local work.<br><em>Closer to home.</em></h1>
+        <p>Find nearby opportunities, connect with trusted neighbors, and keep every step organized.</p>
+      </div>
+      <div class="intro-foot"><span aria-hidden="true">✓</span> A community jobs board for your barangay</div>
+    </header>
+    <div class="content">
+      <section class="panel" id="registerPanel">
+        <p class="panel-kicker">GET STARTED</p>
+        <h2>Create an account</h2>
+        <p class="panel-description">Create your account to join the local employment board.</p>
+        <form id="registerForm" class="register-form">
+          <div class="field"><label for="firstName">First name</label><input id="firstName" autocomplete="given-name" required maxlength="100"></div>
+          <div class="field"><label for="lastName">Last name</label><input id="lastName" autocomplete="family-name" required maxlength="100"></div>
+          <div class="field"><label for="middleName">Middle name <span>(optional)</span></label><input id="middleName" autocomplete="additional-name" maxlength="100"></div>
+          <div class="field"><label for="contactNumber">Contact number <span>(optional)</span></label><input id="contactNumber" autocomplete="tel" maxlength="30"></div>
+          <div class="field full-width"><label for="regEmail">Email address</label><input id="regEmail" type="email" autocomplete="email" required maxlength="255"></div>
+          <div class="field full-width"><label for="regPassword">Password <span>(at least 10 characters)</span></label><input id="regPassword" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></div>
+          <div class="field full-width"><label for="role">I’m joining as a</label><select id="role"><option value="Worker">Worker</option><option value="Employer">Employer</option></select></div>
+          <button class="full-width" type="submit">Create my account <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="registerMessage" class="message" aria-live="polite"></p>
+        <p class="switch-copy">Already registered? <button id="showLoginFromRegister" class="link-button" type="button">Sign in</button></p>
+      </section>
+      <section class="panel" id="loginPanel">
+        <p class="panel-kicker">WELCOME BACK</p>
+        <h2>Sign in</h2>
+        <p class="panel-description">Use your registered email and password to continue.</p>
+        <form id="loginForm">
+          <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+          <button type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="panel-links"><button id="showReset" class="link-button" type="button">Forgot password?</button><button id="showRegister" class="link-button" type="button">Create an account</button></div>
+        <p id="loginMessage" class="message" aria-live="polite"></p>
+      </section>
+      <section class="panel hidden" id="resetRequestPanel">
+        <p class="panel-kicker">ACCOUNT RECOVERY</p>
+        <h2>Reset password</h2>
+        <p class="panel-description">We’ll send a password reset link to your account email.</p>
+        <form id="resetRequestForm">
+          <div class="field"><label for="resetEmail">Account email</label><input id="resetEmail" type="email" autocomplete="email" required></div>
+          <button type="submit">Send reset link</button>
+        </form>
+        <p class="switch-copy">Remember your password? <button id="showLogin" class="link-button" type="button">Back to sign in</button></p>
+        <p id="resetRequestMessage" class="message" aria-live="polite"></p>
+      </section>
+      <section class="panel hidden" id="resetConfirmPanel">
+        <p class="panel-kicker">ACCOUNT RECOVERY</p>
+        <h2>Choose a new password</h2>
+        <p class="panel-description">Choose a strong password that you haven’t used before.</p>
+        <form id="resetConfirmForm">
+          <div class="field"><label for="newPassword">New password <span>(at least 10 characters)</span></label><input id="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></div>
+          <button type="submit">Update password</button>
+        </form>
+        <p id="resetConfirmMessage" class="message" aria-live="polite"></p>
+      </section>
+    </div>
+    <a class="back-home" href="/">← Back to Trabaho-Purok</a>
+  </main>
+  <script>
+    const request = async (url, body) => {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Request failed.');
+      return data;
+    };
+    const message = (id, text, success = false) => {
+      const element = document.getElementById(id);
+      element.textContent = text;
+      element.classList.toggle('success', success);
+    };
+
+    document.getElementById('registerForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const data = await request('/api/register', {
+          firstName: document.getElementById('firstName').value,
+          middleName: document.getElementById('middleName').value,
+          lastName: document.getElementById('lastName').value,
+          email: document.getElementById('regEmail').value,
+          contactNumber: document.getElementById('contactNumber').value,
+          password: document.getElementById('regPassword').value,
+          role: document.getElementById('role').value
+        });
+        message('registerMessage', data.message, true);
+        event.target.reset();
+      } catch (error) { message('registerMessage', error.message); }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const data = await request('/api/login', {
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        });
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.replace('/dashboard.html');
+      } catch (error) { message('loginMessage', error.message); }
+    });
+
+    document.getElementById('resetRequestForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const data = await request('/api/password-reset/request', {
+          email: document.getElementById('resetEmail').value
+        });
+        message('resetRequestMessage', data.message, true);
+      } catch (error) { message('resetRequestMessage', error.message); }
+    });
+
+    document.getElementById('resetConfirmForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const data = await request('/api/password-reset/confirm', {
+          token: new URLSearchParams(location.search).get('resetToken'),
+          password: document.getElementById('newPassword').value
+        });
+        message('resetConfirmMessage', data.message, true);
+      } catch (error) { message('resetConfirmMessage', error.message); }
+    });
+
+    const panels = {
+      register: document.getElementById('registerPanel'),
+      login: document.getElementById('loginPanel'),
+      resetRequest: document.getElementById('resetRequestPanel'),
+      resetConfirm: document.getElementById('resetConfirmPanel')
+    };
+    const content = document.querySelector('.content');
+    const setMode = mode => {
+      for (const [name, panel] of Object.entries(panels)) {
+        panel.classList.toggle('hidden', name !== mode);
+      }
+      content.classList.toggle('single', mode !== 'both');
+    };
+    document.getElementById('showReset').addEventListener('click', () => setMode('resetRequest'));
+    document.getElementById('showLogin').addEventListener('click', () => setMode('login'));
+    document.getElementById('showRegister').addEventListener('click', () => setMode('register'));
+    document.getElementById('showLoginFromRegister').addEventListener('click', () => setMode('login'));
+    const query = new URLSearchParams(location.search);
+    if (['Worker', 'Employer'].includes(query.get('role'))) {
+      document.getElementById('role').value = query.get('role');
+    }
+    if (query.has('resetToken')) setMode('resetConfirm');
+    else setMode(query.get('mode') === 'register' ? 'register' : 'login');
+  </script>
+</body>
+</html>

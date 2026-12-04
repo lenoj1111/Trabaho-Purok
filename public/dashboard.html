@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#126b5c">
+  <title>Trabaho-Purok | Community Board</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Trabaho-Purok home">Trabaho<span>-Purok</span><i></i></a>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar" id="sidebarInitials">TP</div>
+        <div class="sidebar-identity">
+          <strong id="sidebarName">Loading account</strong>
+          <div class="sidebar-meta">
+            <span id="sidebarRole">Community member</span>
+            <span id="sidebarVerifyBadge" class="verify-pill verify-pill-muted hidden">Unverified</span>
+          </div>
+        </div>
+      </div>
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-footer">
+        <a href="/">← <span>Back to home</span></a>
+        <p>Good work starts close to home.</p>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-context">
+          <span>TRABAHO-PUROK</span>
+          <p id="topbarContext">Barangay community workspace</p>
+        </div>
+        <div class="account">
+          <button id="bellButton" class="bell-button" type="button" aria-label="Open notifications" title="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span id="bellCount" class="bell-count hidden">0</span>
+          </button>
+          <span id="accountVerifyPill" class="secure-label"><i></i> <span id="accountVerifyText">Secure account</span></span>
+          <span id="accountName"></span>
+          <button id="logoutButton" class="button button-outline button-small" type="button">Log out</button>
+        </div>
+      </header>
+      <main id="mainContent" class="main-content">
+        <div class="loading">Loading your Trabaho-Purok account…</div>
+      </main>
+    </div>
+  </div>
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button id="modalClose" class="modal-close" type="button" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
